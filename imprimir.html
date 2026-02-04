@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Registros | Capítulo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
+<!-- Font -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+*{
+  box-sizing:border-box;
+}
+
+body{
+  margin:0;
+  font-family:'Inter',sans-serif;
+  background:#f1f3f6;
+  color:#111;
+  padding:40px;
+}
+
+/* Header */
+.header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:28px;
+}
+
+.header img{
+  max-width:120px;
+}
+
+.header .info{
+  text-align:right;
+  font-size:13px;
+  color:#555;
+}
+
+/* Card */
+.card{
+  background:#fff;
+  border-radius:20px;
+  padding:30px;
+  box-shadow:0 25px 50px rgba(0,0,0,.08);
+}
+
+/* Table */
+table{
+  width:100%;
+  border-collapse:collapse;
+  font-size:13px;
+}
+
+thead th{
+  text-align:left;
+  padding:14px 12px;
+  background:#f7f8fa;
+  font-weight:600;
+  border-bottom:1px solid #e1e1e1;
+}
+
+tbody td{
+  padding:12px;
+  border-bottom:1px solid #ececec;
+}
+
+tbody tr:hover{
+  background:#fafafa;
+}
+
+/* Footer actions */
+.actions{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:20px;
+}
+
+.actions button{
+  padding:12px 20px;
+  border:none;
+  border-radius:12px;
+  background:#000;
+  color:#fff;
+  font-size:14px;
+  cursor:pointer;
+  transition:.3s;
+}
+
+.actions button:hover{
+  background:#222;
+}
+
+/* Print styles */
+@media print{
+  body{
+    background:#fff;
+    padding:0;
+  }
+
+  .actions{
+    display:none;
+  }
+
+  .card{
+    box-shadow:none;
+    padding:0;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- TOP ACTIONS -->
+<div class="actions">
+  <strong>Listado de registros</strong>
+  <button onclick="window.print()">Imprimir</button>
+</div>
+
+<!-- HEADER -->
+<div class="header">
+  <img src="logo.png" alt="Capítulo">
+  <div class="info">
+    <div><strong>Reporte de registros</strong></div>
+    <div id="fechaActual"></div>
+  </div>
+</div>
+
+<!-- TABLE CARD -->
+<div class="card">
+  <table>
+    <thead>
+      <tr>
+        <th>Nombre completo</th>
+        <th>Edad</th>
+        <th>Teléfono</th>
+        <th>Género</th>
+        <th>Fecha</th>
+      </tr>
+    </thead>
+    <tbody id="tablaDatos">
+      <tr>
+        <td colspan="5">Cargando datos...</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<script>
+// Fecha actual
+const fecha = new Date().toLocaleDateString("es-HN", {
+  day:"2-digit",
+  month:"long",
+  year:"numeric"
+});
+document.getElementById("fechaActual").textContent = fecha;
+
+// Firebase
+const firebaseConfig = {
+apiKey: "AIzaSyBOp6buDx2_8kwsnPrDnx1ohxID0JcnKJ8",
+    authDomain: "eventos-52ef8.firebaseapp.com",
+    projectId: "eventos-52ef8",
+    storageBucket: "eventos-52ef8.firebasestorage.app",
+    messagingSenderId: "458533928379",
+    appId: "1:458533928379:web:43cdf27186f5b115a9989e",
+    measurementId: "G-YG7H4V808C"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+
+const tabla = document.getElementById("tablaDatos");
+
+db.collection("registros")
+  .orderBy("creado","desc")
+  .onSnapshot(snapshot=>{
+    tabla.innerHTML = "";
+
+    snapshot.forEach(doc=>{
+      const d = doc.data();
+      tabla.innerHTML += `
+        <tr>
+          <td>${d.nombre}</td>
+          <td>${d.edad}</td>
+          <td>${d.telefono}</td>
+          <td>${d.genero}</td>
+          <td>${d.fecha}</td>
+        </tr>
+      `;
+    });
+
+    if(snapshot.empty){
+      tabla.innerHTML = `
+        <tr>
+          <td colspan="5">No hay registros disponibles</td>
+        </tr>
+      `;
+    }
+  });
+</script>
+
+</body>
+</html>
